@@ -1,5 +1,5 @@
 <%@ page import="java.sql.*" %>
-<%@ page import="com.food.dao.DBConnection" %>
+<%@ page import="com.food.dao.MenuDAO" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <!DOCTYPE html>
 <html lang="en">
@@ -38,7 +38,7 @@
                 <%
                     // 1. CONNECT TO DATABASE
                     try {
-                        Connection con = DBConnection.getConnection();
+                        Connection con = MenuDAO.getConnection();
                         String sql = "SELECT * FROM menu";
                         PreparedStatement pst = con.prepareStatement(sql);
                         ResultSet rs = pst.executeQuery();

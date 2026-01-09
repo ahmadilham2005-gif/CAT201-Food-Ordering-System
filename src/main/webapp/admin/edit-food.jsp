@@ -1,5 +1,5 @@
 <%@ page import="java.sql.*" %>
-<%@ page import="com.food.dao.DBConnection" %>
+<%@ page import="com.food.dao.MenuDAO" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <!DOCTYPE html>
 <html lang="en">
@@ -33,7 +33,7 @@
                         double price = 0.0;
 
                         try {
-                            Connection con = DBConnection.getConnection();
+                            Connection con = MenuDAO.getConnection();
                             String sql = "SELECT * FROM menu WHERE id = ?";
                             PreparedStatement pst = con.prepareStatement(sql);
                             pst.setInt(1, Integer.parseInt(id));

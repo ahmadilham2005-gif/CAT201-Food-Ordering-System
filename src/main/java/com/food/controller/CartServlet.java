@@ -1,63 +1,49 @@
 package com.food.controller;
 
-import com.food.util.DBConnection;
+import com.food.dao.CartDAO;
+import com.food.model.User;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-import com.food.model.User;
+import jakarta.servlet.http.*;
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
 
 @WebServlet("/cart")
 public class CartServlet extends HttpServlet {
-
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
         String action = request.getParameter("action");
-
-        if ("add".equals(action)) {
-            addToCart(request, response);
-        } else if ("remove".equals(action)) {
-            // We will add this later
-        }
-    }
-
-    private void addToCart(HttpServletRequest request, HttpServletResponse response)
-            throws IOException {
-
-        // 1. Get the current logged-in user
         HttpSession session = request.getSession();
         User user = (User) session.getAttribute("currentUser");
+        CartDAO dao = new CartDAO();
 
-        // If user is not logged in, force them to login
+        // 1. Security Check
         if (user == null) {
-            response.sendRedirect("gui/user/login.html");
+            response.sendRedirect(request.getContextPath() + "/gui/user/login.jsp");
             return;
         }
 
-        // 2. Get the Food ID from the button click
-        int foodId = Integer.parseInt(request.getParameter("foodId"));
-        int userId = user.getId(); // Assuming your User class has a getId() method
+        // 2. Handle Actions
+        // Inside your "add" if-statement
+        if ("add".equals(action)) {
+            int foodId = Integer.parseInt(request.getParameter("foodId"));
 
-        // 3. Save to Database
-        try (Connection con = DBConnection.getConnection()) {
-            String sql = "INSERT INTO cart (user_id, food_id, quantity) VALUES (?, ?, 1)";
-            PreparedStatement req = con.prepareStatement(sql);
-            req.setInt(1, userId);
-            req.setInt(2, foodId);
-            req.executeUpdate();
+            // Suggestion: Ensure your DAO's addToCart method pulls the current price
+            // from the 'menu' table so the 'cart' table isn't empty on price.
+            dao.addToCart(user.getId(), foodId);
 
-            // Success! Go back to menu with a success message
-            response.sendRedirect("gui/user/menu.html?status=added");
-        } catch (SQLException e) {
-            e.printStackTrace();
-            response.sendRedirect("gui/user/menu.html?error=db_error");
+            response.sendRedirect(request.getContextPath() + "/gui/user/menu.jsp?status=added");
+        }else if ("remove".equals(action)) {
+            int cartId = Integer.parseInt(request.getParameter("cartId"));
+            dao.removeCartItem(cartId);
+            response.sendRedirect(request.getContextPath() + "/gui/user/cart.jsp");
+
+        } else if ("checkout".equals(action)) {
+            boolean success = dao.clearCart(user.getId());
+            if (success) {
+                response.sendRedirect(request.getContextPath() + "/gui/user/cart.jsp?status=success");
+            } else {
+                response.sendRedirect(request.getContextPath() + "/gui/user/cart.jsp?status=error");
+            }
         }
     }
 }

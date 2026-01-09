@@ -5,47 +5,46 @@ import com.food.util.DBConnection;
 import java.sql.*;
 
 public class UserDAO {
-
-    // REGISTER: Save a new user
-    public void registerUser(User user) throws SQLException {
-        String sql = "INSERT INTO users (username, email, password, role, is_first_time) VALUES (?, ?, ?, ?, ?)";
-
-        try (Connection connection = DBConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setString(1, user.getUsername());
-            statement.setString(2, user.getEmail());
-            statement.setString(3, user.getPassword());
-            statement.setString(4, "customer"); // Default role
-            statement.setBoolean(5, true);      // New users get the discount!
-
-            statement.executeUpdate();
-        }
-    }
-
-    // LOGIN: Check if user exists
-    public User checkLogin(String email, String password) {
-        String sql = "SELECT * FROM users WHERE email = ? AND password = ?";
+    public User loginUser(String email, String password) {
         User user = null;
+        try (Connection con = DBConnection.getConnection()) {
+            if (con == null) return null; // Safety check
 
-        try (Connection connection = DBConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+            String query = "SELECT * FROM users WHERE email=? AND password=?";
+            PreparedStatement ps = con.prepareStatement(query);
+            ps.setString(1, email);
+            ps.setString(2, password);
+            ResultSet rs = ps.executeQuery();
 
-            statement.setString(1, email);
-            statement.setString(2, password);
-            ResultSet rs = statement.executeQuery();
-
+            // Inside UserDAO loginUser method
             if (rs.next()) {
                 user = new User();
                 user.setId(rs.getInt("id"));
-                user.setUsername(rs.getString("username"));
+                user.setUsername(rs.getString("username")); // Use setUsername here
                 user.setEmail(rs.getString("email"));
-                user.setRole(rs.getString("role"));
-                user.setFirstTimeUser(rs.getBoolean("is_first_time"));
             }
-        } catch (SQLException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
         return user;
+    }
+    public boolean registerUser(String name, String email, String password) {
+        boolean success = false;
+        try (Connection con = DBConnection.getConnection()) {
+            // We changed 'name' to 'username' here to match your DB screenshot!
+            String query = "INSERT INTO users (username, email, password) VALUES (?, ?, ?)";
+            PreparedStatement ps = con.prepareStatement(query);
+            ps.setString(1, name);
+            ps.setString(2, email);
+            ps.setString(3, password);
+
+            int result = ps.executeUpdate();
+            if (result > 0) {
+                success = true;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return success;
     }
 }

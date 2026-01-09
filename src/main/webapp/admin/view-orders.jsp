@@ -1,5 +1,5 @@
 <%@ page import="java.sql.*" %>
-<%@ page import="com.food.dao.DBConnection" %>
+<%@ page import="com.food.dao.MenuDAO" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <!DOCTYPE html>
 <html lang="en">
@@ -39,7 +39,7 @@
 
                 <%
                     try {
-                        Connection con = DBConnection.getConnection();
+                        Connection con = MenuDAO.getConnection();
                         // Get latest orders first (DESC)
                         String sql = "SELECT * FROM orders ORDER BY id DESC";
                         PreparedStatement pst = con.prepareStatement(sql);
