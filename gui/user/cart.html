@@ -6,37 +6,11 @@
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
+<h1>Your Cart</h1>
+<div id="cart-items"></div>
+<div id="cart-total"></div>
+<button onclick="placeOrder()">Place Order</button>
 
-<h2>Cart</h2>
-
-<table border="1" cellpadding="10">
-    <tr>
-        <th>Food</th>
-        <th>Price (RM)</th>
-    </tr>
-    <tr>
-        <td>Burger</td>
-        <td>5.00</td>
-    </tr>
-    <tr>
-        <td>Pizza</td>
-        <td>8.00</td>
-    </tr>
-
-</table>
-
-<br>
-
-<p>Subtotal: RM 13.00</p>
-<p>First-Time User Discount (10%): -RM1.30</p>
-<p><strong>Total: RM 11.70</strong></p>
-
-<br>
-
-<button>Place Order</button>
-
-<br><br>
-<a href="menu.html">Back to Menu</a>
-
+<script src="../js/cart.js"></script>
 </body>
 </html>

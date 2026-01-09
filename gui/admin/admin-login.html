@@ -6,22 +6,16 @@
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
-
-<h2>Admin Login</h2>
-
-<form action="admin-dashboard.html" method="get">
-
-    <label for="admin-username">Admin Username</label><br>
-    <input type="text" id="admin-username" placeholder="admin" required><br><br>
-
-    <label for="admin-password">Password</label><br>
-    <input type="password" id="admin-password" placeholder="••••••" required><br><br>
-
+<h1>Admin Login</h1>
+<form onsubmit="event.preventDefault(); alert('Admin login placeholder');">
+    <label for="admin-email">Email:</label>
+    <input type="email" id="admin-email" required>
+    <label for="admin-password">Password:</label>
+    <input type="password" id="admin-password" required>
     <button type="submit">Login</button>
 </form>
+<a href="admin-dashboard.html">Enter Dashboard (mock)</a>
 
-
-<p><a href="../user/login.html">Back to User Login</a></p>
-
+<script src="../js/admin.js"></script>
 </body>
 </html>
