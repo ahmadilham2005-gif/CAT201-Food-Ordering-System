@@ -1,0 +1,11 @@
+.menu {
+    display: flex;
+    gap: 20px;
+}
+
+.food-card {
+    border: 1px solid #ccc;
+    padding: 15px;
+    width: 150px;
+    text-align: center;
+}
