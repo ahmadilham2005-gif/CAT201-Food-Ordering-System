@@ -9,15 +9,19 @@
 
 <h2>Admin Login</h2>
 
-<form>
-    <label>Admin Username</label><br>
-    <input type="text" required><br><br>
+<form action="admin-dashboard.html" method="get">
 
-    <label>Password</label><br>
-    <input type="password" required><br><br>
+    <label for="admin-username">Admin Username</label><br>
+    <input type="text" id="admin-username" placeholder="admin" required><br><br>
+
+    <label for="admin-password">Password</label><br>
+    <input type="password" id="admin-password" placeholder="••••••" required><br><br>
 
     <button type="submit">Login</button>
 </form>
+
+
+<p><a href="../user/login.html">Back to User Login</a></p>
 
 </body>
 </html>
