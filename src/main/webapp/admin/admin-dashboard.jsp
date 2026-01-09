@@ -120,7 +120,7 @@
         <a class="navbar-brand" href="#">Admin Dashboard</a>
         <div class="d-flex">
             <span class="navbar-text text-white me-3">Welcome, Admin</span>
-            <a href="../index.jsp" class="btn btn-outline-danger btn-sm">Logout</a>
+            <a href="${pageContext.request.contextPath}/LogoutServlet" class="btn btn-outline-danger btn-sm">Logout</a>
         </div>
     </div>
 </nav>
