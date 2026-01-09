@@ -2,12 +2,44 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Food Ordering System</title>
+    <title>Manage Food</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
 
-<h1>Page Name</h1>
+<h1>Manage Food</h1>
+
+<form>
+    <label for="food-name">Food Name</label><br>
+    <input type="text" id="food-name" required><br><br>
+
+    <label for="food-price">Price (RM)</label><br>
+    <input type="number" id="food-price" required><br><br>
+
+    <button type="submit">Add Food</button>
+</form>
+
+<h2>Food List</h2>
+
+<table class="table">
+
+    <tr>
+        <th>Name</th>
+        <th>Price (RM)</th>
+        <th>Action</th>
+    </tr>
+    <tr>
+        <td>Burger</td>
+        <td>5.00</td>
+        <td>
+            <button>Edit</button>
+            <button>Delete</button>
+        </td>
+    </tr>
+</table>
+
+<br>
+<a href="admin-dashboard.html">Back</a>
 
 </body>
 </html>
