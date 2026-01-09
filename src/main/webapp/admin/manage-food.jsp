@@ -56,6 +56,8 @@
                     <td>RM <%= rs.getDouble("price") %></td>
                     <td><%= rs.getString("description") %></td>
                     <td>
+                        <a href="edit-food.jsp?id=<%= rs.getInt("id") %>" class="btn btn-warning btn-sm">Edit</a>
+
                         <a href="${pageContext.request.contextPath}/DeleteFoodServlet?id=<%= rs.getInt("id") %>"
                            class="btn btn-danger btn-sm"
                            onclick="return confirm('Are you sure you want to delete this food?');">
