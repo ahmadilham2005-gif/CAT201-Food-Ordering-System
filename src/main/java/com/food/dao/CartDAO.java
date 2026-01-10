@@ -90,4 +90,32 @@ public class CartDAO {
         }
         return f;
     }
+    // COPY CART TO ORDERS
+    public boolean saveOrder(int userId) {
+        boolean isSuccess = false;
+
+        // CORRECTION: We JOIN 'menu' to get the price because 'cart' doesn't have it.
+        String sql = "INSERT INTO orders (user_id, food_id, quantity, total_price) " +
+                "SELECT c.user_id, c.food_id, c.quantity, (m.price * c.quantity) " +
+                "FROM cart c " +
+                "JOIN menu m ON c.food_id = m.id " +
+                "WHERE c.user_id = ?";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, userId);
+            int rows = ps.executeUpdate();
+
+            // Debugging: Check if rows were actually touched
+            System.out.println("DEBUG: Rows copied to orders: " + rows);
+
+            if (rows > 0) {
+                isSuccess = true;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return isSuccess;
+    }
 }

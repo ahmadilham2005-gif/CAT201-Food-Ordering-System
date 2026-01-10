@@ -38,10 +38,15 @@ public class CartServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/gui/user/cart.jsp");
 
         } else if ("checkout".equals(action)) {
-            boolean success = dao.clearCart(user.getId());
-            if (success) {
-                response.sendRedirect(request.getContextPath() + "/gui/user/cart.jsp?status=success");
+            // 1. SAVE the order to history first
+            boolean saveSuccess = dao.saveOrder(user.getId());
+
+            if (saveSuccess) {
+                // 2. ONLY if save was successful, clear the cart
+                dao.clearCart(user.getId());
+                response.sendRedirect(request.getContextPath() + "/gui/user/order-success.jsp");
             } else {
+                // If save failed (maybe cart was empty), show error
                 response.sendRedirect(request.getContextPath() + "/gui/user/cart.jsp?status=error");
             }
         }
