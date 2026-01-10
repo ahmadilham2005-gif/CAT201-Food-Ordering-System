@@ -13,8 +13,8 @@
     <div class="container">
         <a class="navbar-brand" href="#">FoodOrder</a>
         <div>
-            <a class="btn btn-outline-light me-2" href="cart.html">Cart <span class="badge bg-light text-dark">3</span></a>
-            <a class="btn btn-outline-light" href="login.html">Logout</a>
+            <a class="btn btn-outline-light me-2" href="cart.jsp">Cart <span class="badge bg-light text-dark">3</span></a>
+            <a class="btn btn-outline-light" href="login.jsp">Logout</a>
         </div>
     </div>
 </nav>
