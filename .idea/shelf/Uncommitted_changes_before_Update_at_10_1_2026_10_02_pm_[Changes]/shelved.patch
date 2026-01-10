@@ -1,0 +1,56 @@
+Index: .idea/modules.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/modules.xml b/.idea/modules.xml
+new file mode 100644
+--- /dev/null	(date 1767941277321)
++++ b/.idea/modules.xml	(date 1767941277321)
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<project version="4">
++  <component name="ProjectModuleManager">
++    <modules>
++      <module fileurl="file://$PROJECT_DIR$/.idea/CAT201-Food-Ordering-System.iml" filepath="$PROJECT_DIR$/.idea/CAT201-Food-Ordering-System.iml" />
++    </modules>
++  </component>
++</project>
+\ No newline at end of file
+Index: .idea/CAT201-Food-Ordering-System.iml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/CAT201-Food-Ordering-System.iml b/.idea/CAT201-Food-Ordering-System.iml
+new file mode 100644
+--- /dev/null	(date 1767941277319)
++++ b/.idea/CAT201-Food-Ordering-System.iml	(date 1767941277319)
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<module type="JAVA_MODULE" version="4">
++  <component name="NewModuleRootManager" inherit-compiler-output="true">
++    <exclude-output />
++    <content url="file://$MODULE_DIR$" />
++    <orderEntry type="inheritedJdk" />
++    <orderEntry type="sourceFolder" forTests="false" />
++  </component>
++</module>
+\ No newline at end of file
+Index: .idea/artifacts/unnamed.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/artifacts/unnamed.xml b/.idea/artifacts/unnamed.xml
+new file mode 100644
+--- /dev/null	(date 1768039723324)
++++ b/.idea/artifacts/unnamed.xml	(date 1768039723324)
+@@ -0,0 +1,6 @@
++<component name="ArtifactManager">
++  <artifact type="exploded-war" name="unnamed">
++    <output-path>$PROJECT_DIR$/out/artifacts/unnamed</output-path>
++    <root id="root" />
++  </artifact>
++</component>
+\ No newline at end of file
