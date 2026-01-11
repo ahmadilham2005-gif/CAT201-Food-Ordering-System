@@ -5,20 +5,33 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class DBConnection {
-    // XAMPP DEFAULT CONFIGURATION
-    private static final String URL = "jdbc:mysql://localhost:3306/food_ordering_db?useSSL=false&allowPublicKeyRetrieval=true";
-    private static final String USER = "root";
-    private static final String PASSWORD = ""; // XAMPP default is empty
 
-    static {
+    // 1. UPDATE TO ORACLE URL
+    // Format: jdbc:oracle:thin:@[HOST]:[PORT]:[SERVICE_NAME]
+    // If 'xe' doesn't work, try 'orcl' or 'xepdb1'
+    private static final String URL = "jdbc:oracle:thin:@localhost:1521:xe";
+
+    // 2. UPDATE CREDENTIALS
+    // These must match what you use in SQL Plus / SQL Developer
+    private static final String USERNAME = "SYSTEM";
+    private static final String PASSWORD = "Arepp";
+
+    public static Connection getConnection() {
+        Connection connection = null;
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-        } catch (ClassNotFoundException e) {
-            System.err.println("Driver not found! Make sure mysql-connector-j is in WEB-INF/lib");
-        }
-    }
+            // 3. LOAD ORACLE DRIVER (Not com.mysql.cj.jdbc.Driver)
+            Class.forName("oracle.jdbc.OracleDriver");
 
-    public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(URL, USER, PASSWORD);
+            connection = DriverManager.getConnection(URL, USERNAME, PASSWORD);
+            // System.out.println("Connection successful!"); // Optional debug
+
+        } catch (ClassNotFoundException e) {
+            System.err.println("Oracle JDBC Driver not found! Check your pom.xml dependencies.");
+            e.printStackTrace();
+        } catch (SQLException e) {
+            System.err.println("Connection Failed! Check URL, User, or Password.");
+            e.printStackTrace();
+        }
+        return connection;
     }
 }
