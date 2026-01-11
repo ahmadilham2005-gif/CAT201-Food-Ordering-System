@@ -1,11 +1,16 @@
 <%@ page import="java.sql.*" %>
-<%@ page import="com.food.dao.MenuDAO" %>
+<%@ page import="com.food.dao.DBConnection" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <!DOCTYPE html>
 <html lang="en">
+<div class="container mt-3">
+    <a href="admin-dashboard.jsp" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
 <head>
     <meta charset="UTF-8">
-    <title>View Orders</title>
+    <title>View Orders | Admin</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
@@ -38,21 +43,25 @@
                 <tbody>
 
                 <%
-                    try {
-                        Connection con = MenuDAO.getConnection();
-                        // Get latest orders first (DESC)
+                    // Using try-with-resources inside JSP to prevent connection leaks
+                    try (Connection con = DBConnection.getConnection()) {
                         String sql = "SELECT * FROM orders ORDER BY id DESC";
                         PreparedStatement pst = con.prepareStatement(sql);
                         ResultSet rs = pst.executeQuery();
 
+                        boolean hasOrders = false;
                         while(rs.next()) {
+                            hasOrders = true;
                             String status = rs.getString("status");
-                            String badgeColor = "bg-warning"; // Default yellow for Pending
+                            // Default fallback if status is null
+                            if(status == null) status = "Pending";
 
-                            if(status.equals("Completed")) {
-                                badgeColor = "bg-success"; // Green for Completed
-                            } else if (status.equals("Cancelled")) {
-                                badgeColor = "bg-danger"; // Red for Cancelled
+                            String badgeColor = "bg-warning text-dark"; // Default Yellow
+
+                            if("Completed".equalsIgnoreCase(status)) {
+                                badgeColor = "bg-success";
+                            } else if ("Cancelled".equalsIgnoreCase(status)) {
+                                badgeColor = "bg-danger";
                             }
                 %>
 
@@ -61,27 +70,31 @@
                     <td class="fw-bold"><%= rs.getString("customer_name") %></td>
                     <td><%= rs.getString("food_name") %></td>
                     <td><%= rs.getInt("quantity") %></td>
-                    <td>RM <%= rs.getDouble("total_price") %></td>
-                    <td><%= rs.getString("order_date") %></td>
+                    <td>$<%= String.format("%.2f", rs.getDouble("total_price")) %></td>
+                    <td><%= rs.getTimestamp("order_date") %></td>
 
                     <td>
                         <span class="badge <%= badgeColor %>"><%= status %></span>
                     </td>
 
                     <td>
-                        <% if(!status.equals("Completed")) { %>
-                            <a href="${pageContext.request.contextPath}/UpdateOrderServlet?id=<%= rs.getInt("id") %>&status=Completed"
-                               class="btn btn-success btn-sm">Mark Complete</a>
+                        <% if(!"Completed".equalsIgnoreCase(status)) { %>
+                        <a href="${pageContext.request.contextPath}/UpdateOrderServlet?id=<%= rs.getInt("id") %>&status=Completed"
+                           class="btn btn-success btn-sm">Mark Complete</a>
                         <% } else { %>
-                            <span class="text-muted"><small>No Action</small></span>
+                        <span class="text-muted"><small>Completed</small></span>
                         <% } %>
                     </td>
                 </tr>
 
                 <%
                         }
-                        con.close();
+                        if(!hasOrders) {
+                            out.println("<tr><td colspan='8' class='text-center'>No orders found.</td></tr>");
+                        }
                     } catch (Exception e) {
+                        // Print the error directly to the page so you can debug the 500 error
+                        out.println("<div class='alert alert-danger'>SQL Error: " + e.getMessage() + "</div>");
                         e.printStackTrace();
                     }
                 %>

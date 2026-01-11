@@ -1,26 +1,18 @@
 package com.food.model;
 
-public class Cart {
-    private int id;
+// Inheriting from Menu allows us to access name, price, and image
+// without re-declaring them, avoiding "null" value errors.
+public class Cart extends Menu {
+    private int cartId;
     private int userId;
-    private int foodId;
-    private String foodName;  // Make sure this matches your DB or logic
-    private String foodImage; // Make sure this matches your DB or logic
-    private double price;
     private int quantity;
 
-    // Add these specific getters that the JSP is crying about:
-    public String getFoodName() { return foodName; }
-    public void setFoodName(String foodName) { this.foodName = foodName; }
+    public Cart() {}
 
-    public String getFoodImage() { return foodImage; }
-    public void setFoodImage(String foodImage) { this.foodImage = foodImage; }
-
-    // Existing getters/setters...
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-    public double getPrice() { return price; }
-    public void setPrice(double price) { this.price = price; }
+    public int getCartId() { return cartId; }
+    public void setCartId(int cartId) { this.cartId = cartId; }
+    public int getUserId() { return userId; }
+    public void setUserId(int userId) { this.userId = userId; }
     public int getQuantity() { return quantity; }
     public void setQuantity(int quantity) { this.quantity = quantity; }
 }

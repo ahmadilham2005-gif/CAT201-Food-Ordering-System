@@ -20,7 +20,7 @@
         }
     %>
 
-    <form action="../../user" method="post">
+    <form action="${pageContext.request.contextPath}/user-login" method="post">
         <div class="mb-3">
             <label class="form-label">Email address</label>
             <input type="email" name="email" class="form-control" placeholder="customer@test.com" required>

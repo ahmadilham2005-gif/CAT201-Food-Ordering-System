@@ -1,50 +1,53 @@
 package com.food.dao;
 
 import com.food.model.User;
-import com.food.util.DBConnection;
 import java.sql.*;
 
 public class UserDAO {
-    public User loginUser(String email, String password) {
+
+    // login method returns a User object if successful, null otherwise
+    public User login(String email, String password) {
         User user = null;
-        try (Connection con = DBConnection.getConnection()) {
-            if (con == null) return null; // Safety check
+        String sql = "SELECT * FROM users WHERE email=? AND password=?";
 
-            String query = "SELECT * FROM users WHERE email=? AND password=?";
-            PreparedStatement ps = con.prepareStatement(query);
-            ps.setString(1, email);
-            ps.setString(2, password);
-            ResultSet rs = ps.executeQuery();
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement pst = con.prepareStatement(sql)) {
 
-            // Inside UserDAO loginUser method
-            if (rs.next()) {
-                user = new User();
-                user.setId(rs.getInt("id"));
-                user.setUsername(rs.getString("username")); // Use setUsername here
-                user.setEmail(rs.getString("email"));
+            pst.setString(1, email);
+            pst.setString(2, password);
+
+            try (ResultSet rs = pst.executeQuery()) {
+                if (rs.next()) {
+                    user = new User();
+                    user.setId(rs.getInt("id"));
+                    user.setUsername(rs.getString("username"));
+                    user.setEmail(rs.getString("email"));
+                    user.setRole(rs.getString("role"));
+                }
             }
-        } catch (Exception e) {
+        } catch (SQLException e) {
             e.printStackTrace();
         }
         return user;
     }
-    public boolean registerUser(String name, String email, String password) {
-        boolean success = false;
-        try (Connection con = DBConnection.getConnection()) {
-            // We changed 'name' to 'username' here to match your DB screenshot!
-            String query = "INSERT INTO users (username, email, password) VALUES (?, ?, ?)";
-            PreparedStatement ps = con.prepareStatement(query);
-            ps.setString(1, name);
-            ps.setString(2, email);
-            ps.setString(3, password);
 
-            int result = ps.executeUpdate();
-            if (result > 0) {
-                success = true;
-            }
-        } catch (Exception e) {
+    public boolean registerUser(User user) {
+        boolean f = false;
+        String sql = "INSERT INTO users(username, email, password, role) VALUES(?,?,?,'user')";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement pst = con.prepareStatement(sql)) {
+
+            pst.setString(1, user.getUsername());
+            pst.setString(2, user.getEmail());
+            pst.setString(3, user.getPassword());
+
+            int i = pst.executeUpdate();
+            if (i == 1) f = true;
+
+        } catch (SQLException e) {
             e.printStackTrace();
         }
-        return success;
+        return f;
     }
 }
