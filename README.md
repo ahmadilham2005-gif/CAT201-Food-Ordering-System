@@ -1,2 +1,9 @@
 # CAT201-Food-Ordering-System
-JavaFX Online Food Ordering System for CAT201
+
+CAT201 Online Food Ordering System
+Team Members:
+- Project Manager:
+- Member 1:
+- Member 2:
+- Member 3:
+
