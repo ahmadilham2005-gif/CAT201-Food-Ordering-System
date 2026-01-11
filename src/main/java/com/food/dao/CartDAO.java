@@ -1,6 +1,5 @@
 package com.food.dao;
 
-import com.food.util.DBConnection;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import com.food.model.Cart;

@@ -1,7 +1,7 @@
 package com.food.dao;
 
 import com.food.model.User;
-import com.food.util.DBConnection;
+
 import java.sql.*;
 
 public class UserDAO {
