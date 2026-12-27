@@ -1,93 +1,108 @@
 package com.food.dao;
 
-import com.food.util.DBConnection;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import com.food.model.Cart;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.sql.ResultSet;
 
 public class CartDAO {
 
-    public void addToCart(int userId, int foodId) {
-        // We check if item exists; if yes, update quantity. If no, insert new.
-        String sql = "INSERT INTO cart (user_id, food_id, quantity) VALUES (?, ?, 1) " +
-                "ON DUPLICATE KEY UPDATE quantity = quantity + 1";
-
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-
-            ps.setInt(1, userId);
-            ps.setInt(2, foodId);
-            ps.executeUpdate();
-            System.out.println("DEBUG: Item added to database for User: " + userId + " Food: " + foodId);
-
-        } catch (Exception e) {
-            System.out.println("🚨 DAO ERROR:");
-            e.printStackTrace();
-        }
-    }
-    // NEW METHOD: Get all items in the cart for a specific user
     public List<Cart> getCartByUser(int userId) {
         List<Cart> list = new ArrayList<>();
-        // Pull ID and Qty from cart, and Name, Image, Price from menu
-        String sql = "SELECT c.id, c.quantity, m.name, m.image, m.price " +
-                "FROM cart c JOIN menu m ON c.food_id = m.id " +
-                "WHERE c.user_id = ?";
+        // JOIN bridges the cart and food_items tables to get display details
+        String sql = "SELECT cart.id, cart.quantity, food_items.name, food_items.price, food_items.image_url " +
+                "FROM cart INNER JOIN food_items ON cart.food_id = food_items.id WHERE cart.user_id = ?";
 
         try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+             PreparedStatement pst = con.prepareStatement(sql)) {
 
-            ps.setInt(1, userId);
-            ResultSet rs = ps.executeQuery();
-
-            while (rs.next()) {
-                Cart c = new Cart();
-                c.setId(rs.getInt("id"));
-                c.setQuantity(rs.getInt("quantity"));
-                c.setFoodName(rs.getString("name"));
-                c.setFoodImage(rs.getString("image"));
-                c.setPrice(rs.getDouble("price")); // Pulling price from Menu table!
-                list.add(c);
+            pst.setInt(1, userId);
+            try (ResultSet rs = pst.executeQuery()) {
+                while (rs.next()) {
+                    Cart cart = new Cart();
+                    cart.setCartId(rs.getInt("id"));
+                    cart.setQuantity(rs.getInt("quantity"));
+                    cart.setName(rs.getString("name"));
+                    cart.setPrice(rs.getDouble("price"));
+                    cart.setImage(rs.getString("image_url"));
+                    list.add(cart);
+                }
             }
-        } catch (Exception e) {
+        } catch (SQLException e) {
             e.printStackTrace();
         }
         return list;
     }
-    // NEW METHOD: Remove an item from the cart
-    public boolean removeCartItem(int cartId) {
-        boolean f = false;
-        try (Connection con = DBConnection.getConnection()) {
-            String sql = "DELETE FROM cart WHERE id=?";
-            PreparedStatement ps = con.prepareStatement(sql);
-            ps.setInt(1, cartId);
 
-            int i = ps.executeUpdate();
-            if (i == 1) {
-                f = true;
+    public boolean addToCart(int userId, int foodId) {
+        String checkSql = "SELECT id, quantity FROM cart WHERE user_id=? AND food_id=?";
+        // Use try-with-resources to ensure the connection ALWAYS closes
+        try (Connection con = DBConnection.getConnection()) {
+
+            // CRITICAL: Force the database to save the data immediately
+            con.setAutoCommit(true);
+
+            PreparedStatement checkPst = con.prepareStatement(checkSql);
+            checkPst.setInt(1, userId);
+            checkPst.setInt(2, foodId);
+
+            try (ResultSet rs = checkPst.executeQuery()) {
+                if (rs.next()) {
+                    String update = "UPDATE cart SET quantity = quantity + 1 WHERE id = ?";
+                    try (PreparedStatement upPst = con.prepareStatement(update)) {
+                        upPst.setInt(1, rs.getInt("id"));
+                        return upPst.executeUpdate() > 0;
+                    }
+                } else {
+                    String insert = "INSERT INTO cart (user_id, food_id, quantity) VALUES (?, ?, 1)";
+                    try (PreparedStatement inPst = con.prepareStatement(insert)) {
+                        inPst.setInt(1, userId);
+                        inPst.setInt(2, foodId);
+                        int result = inPst.executeUpdate();
+                        System.out.println("DEBUG: Insert Result Code: " + result); // Should be 1
+                        return result > 0;
+                    }
+                }
             }
-        } catch (Exception e) {
+        } catch (SQLException e) {
+            System.err.println("SQL ERROR in addToCart: " + e.getMessage());
             e.printStackTrace();
+            return false;
         }
-        return f;
     }
-    // NEW METHOD: Clear the entire cart for a user (Checkout)
-    public boolean clearCart(int userId) {
-        boolean f = false;
-        try (Connection con = DBConnection.getConnection()) {
-            String sql = "DELETE FROM cart WHERE user_id=?";
-            PreparedStatement ps = con.prepareStatement(sql);
-            ps.setInt(1, userId);
 
-            int i = ps.executeUpdate();
-            if (i > 0) {
-                f = true;
+    /**
+     * UPDATED: Handles the 'inc' and 'dec' buttons in your CartServlet
+     */
+    public void updateQuantity(int cartId, int amount) {
+        String sql = "UPDATE cart SET quantity = quantity + ? WHERE id = ?";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement pst = con.prepareStatement(sql)) {
+            pst.setInt(1, amount);
+            pst.setInt(2, cartId);
+            pst.executeUpdate();
+
+            // Auto-remove item if quantity reaches 0
+            String deleteEmpty = "DELETE FROM cart WHERE quantity <= 0";
+            try (Statement st = con.createStatement()) {
+                st.executeUpdate(deleteEmpty);
             }
-        } catch (Exception e) {
+        } catch (SQLException e) {
             e.printStackTrace();
         }
-        return f;
+    }
+
+    /**
+     * UPDATED: Handles the 'remove' button in your CartServlet
+     */
+    public void removeFromCart(int cartId) {
+        String sql = "DELETE FROM cart WHERE id = ?";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement pst = con.prepareStatement(sql)) {
+            pst.setInt(1, cartId);
+            pst.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
     }
 }
