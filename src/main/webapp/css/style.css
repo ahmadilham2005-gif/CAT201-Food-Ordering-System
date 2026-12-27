@@ -1,115 +1,28 @@
-/* General body styling */
-body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f4f6f9;
-    color: #333;
-}
-
-/* Navbar customization */
-.navbar {
-    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-}
-
-/* Cards for dashboard */
-.card {
-    border-radius: 12px;
-    transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
-}
-
-/* Buttons */
-.btn {
-    border-radius: 8px;
-    transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-}
-
-/* Table styling */
-table {
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-}
-
-thead {
-    background-color: #007bff;
-    color: white;
-}
-
-table tbody tr:hover {
-    background-color: #e9f5ff;
-}
-
-/* Badges */
-.badge {
-    font-size: 0.85rem;
-    padding: 0.4em 0.7em;
-    border-radius: 10px;
-}
-
-/* Responsive tweaks */
-@media (max-width: 768px) {
-    .navbar-brand {
-        font-size: 1.1rem;
-    }
-
-    .card h5 {
-        font-size: 1rem;
-    }
-
-    .card p {
-        font-size: 1.2rem;
-    }
-
-    table {
-        font-size: 0.9rem;
-    }
-}
-
-/* Form inputs */
-input, select, textarea {
-    border-radius: 8px;
-    padding: 8px 12px;
-    border: 1px solid #ccc;
-    transition: border-color 0.2s;
-}
-
-input:focus, select:focus, textarea:focus {
-    border-color: #007bff;
-    outline: none;
-    box-shadow: 0 0 5px rgba(0,123,255,0.3);
-}
-
-/* Add New Food button special styling */
-button.btn-success {
-    background-color: #28a745;
-    border-color: #28a745;
-}
-
-button.btn-success:hover {
-    background-color: #218838;
-    border-color: #1e7e34;
-}
-
-/* Page headers */
-h2 {
-    font-weight: 600;
-    margin-bottom: 1.5rem;
-}
-
-/* Footer placeholder */
-footer {
-    text-align: center;
-    padding: 1rem 0;
-    font-size: 0.9rem;
-    color: #777;
-    margin-top: 2rem;
-}
+* { box-sizing:border-box }
+body { margin:0; background:#f7f6f1; color:#19352f; font:16px/1.5 system-ui,sans-serif; overflow-wrap:anywhere }
+header { background:#fff; border-bottom:1px solid #dedfd8 }
+nav,main { width:min(1100px,92%); margin:auto }
+nav,.row,.line { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+nav { padding:18px 0; gap:20px }
+.brand { margin-right:auto; font-size:1.45rem; font-weight:850; letter-spacing:-1px }
+a { color:#126048; font-weight:600 }
+nav a,.button { text-decoration:none }
+button,.button { cursor:pointer; background:#11553f; color:white; border:1px solid transparent; border-radius:10px; padding:10px 16px; font:600 15px system-ui }
+.quiet { background:white; color:#923f23; border-color:#e6d2c7 }
+button:hover,.button:hover { background:#19352f; color:white }
+main { padding:36px 0 72px }
+h1,h2 { margin:0 0 16px; line-height:1.2; letter-spacing:-.03em }
+h1 { font-size:clamp(2rem,5vw,3rem) }
+h2 { font-size:1.35rem }
+p { color:#52625d }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(315px,100%),1fr)); gap:24px }
+article,section { background:white; border:1px solid #e0e4dc; border-radius:18px; overflow:hidden }
+section,.body { padding:24px }
+section { margin-bottom:18px }
+img { width:100%; aspect-ratio:1.65; object-fit:cover; display:block }
+.line { justify-content:space-between; padding:18px 0; border-top:1px solid #ddd }
+.body strong { margin-right:auto }
+.narrow { max-width:480px; margin:2rem auto }
+.fields { display:grid; gap:16px }
+input,textarea,select { display:block; width:100%; padding:12px; margin-top:6px; border:1px solid #a7b4ad; border-radius:8px; font:inherit }
+[role=alert] { color:#9a311e }
