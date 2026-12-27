@@ -60,7 +60,8 @@ public class Flow {
     }
 
     public static void main(String[] args) throws Exception {
-        if (!"yes".equals(System.getenv("FOOD_TEST_DISPOSABLE")))
+        if (!"yes".equals(System.getenv("FOOD_TEST_DISPOSABLE")) ||
+                !System.getenv("FOOD_DB_URL").matches("jdbc:postgresql://(localhost|127[.]0[.]0[.]1):[0-9]+/cat201_test"))
             throw new IllegalStateException("Use a disposable test schema. See README.");
         Tomcat server = new Tomcat();
         Path root = Files.createTempDirectory(Path.of("target").toAbsolutePath(),"food-test");
@@ -108,11 +109,11 @@ customer.visit("admin/view-orders.jsp",403);
         String admin = "admin"+name;
         manager.visit("user/register.jsp",200);
         manager.visit("register",302,"username",admin,"email",admin+"@example.test","password",password);
-        Class.forName(System.getProperty("test.driver", "oracle.jdbc.OracleDriver"));
+        Class.forName(System.getProperty("test.driver", "org.postgresql.Driver"));
         try (var db = java.sql.DriverManager.getConnection(System.getenv("FOOD_DB_URL"),
-                System.getenv("FOOD_DB_USER"), System.getenv("FOOD_DB_PASSWORD"));
-             var promote = db.prepareStatement("UPDATE users SET account_role='admin' WHERE username=?");
-             var demote = db.prepareStatement("UPDATE users SET account_role='user' WHERE username=?")) {
+                System.getenv("FOOD_TEST_OWNER"), System.getenv("FOOD_TEST_OWNER_PASSWORD"));
+             var promote = db.prepareStatement("UPDATE cat201.users SET account_role='admin' WHERE username=?");
+             var demote = db.prepareStatement("UPDATE cat201.users SET account_role='user' WHERE username=?")) {
             promote.setString(1,admin);
             demote.setString(1,admin);
             check(promote.executeUpdate()==1,"test admin created");

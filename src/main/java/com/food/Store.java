@@ -18,14 +18,27 @@ public final class Store implements AutoCloseable {
         String url = System.getenv("FOOD_DB_URL");
         String user = System.getenv("FOOD_DB_USER");
         String password = System.getenv("FOOD_DB_PASSWORD");
-        if (url == null || user == null || password == null || !url.startsWith("jdbc:oracle:thin:"))
+        if (url == null || user == null || password == null || !url.startsWith("jdbc:postgresql://"))
             throw new SQLException("Configure FOOD_DB_URL, FOOD_DB_USER and FOOD_DB_PASSWORD");
         try {
-            Class.forName("oracle.jdbc.OracleDriver");
+            Class.forName("org.postgresql.Driver");
         } catch (ClassNotFoundException e) {
-            throw new SQLException("Missing Oracle driver", e);
+            throw new SQLException("Missing PostgreSQL driver", e);
         }
-        return new Store(DriverManager.getConnection(url, user, password));
+        var properties = new Properties();
+        properties.setProperty("user", user);
+        properties.setProperty("password", password);
+        properties.setProperty("connectTimeout", "10");
+        properties.setProperty("socketTimeout", "30");
+        properties.setProperty("ApplicationName", "CAT201");
+        Connection db = DriverManager.getConnection(url, properties);
+        try {
+            db.setSchema("cat201");
+            return new Store(db);
+        } catch (SQLException e) {
+            db.close();
+            throw e;
+        }
     }
 
     Store(Connection db) { this.db = db; }

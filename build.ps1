@@ -1,10 +1,18 @@
-# Offline alternative for a machine with a JDK, Tomcat 10.1 and a cached Oracle driver.
+# Build with a JDK and Tomcat 10.1. Fetch pgJDBC when it is not cached.
 param(
     [string]$Tomcat = $env:CATALINA_HOME,
     [string]$Jdk = $env:JAVA_HOME,
-    [string]$Driver = "$HOME\.m2\repository\com\oracle\database\jdbc\ojdbc11\23.2.0.0\ojdbc11-23.2.0.0.jar"
+    [string]$Driver = "$HOME\.m2\repository\org\postgresql\postgresql\42.7.15\postgresql-42.7.15.jar"
 )
 $ErrorActionPreference = 'Stop'
+if (!(Test-Path -LiteralPath $Driver) -and !$PSBoundParameters.ContainsKey('Driver')) {
+    $Driver = Join-Path $PSScriptRoot 'target\postgresql-42.7.15.jar'
+    New-Item -ItemType Directory -Force -Path (Split-Path $Driver) | Out-Null
+    $url = 'https://repo.maven.apache.org/maven2/org/postgresql/postgresql/42.7.15/postgresql-42.7.15.jar'
+    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $Driver
+    $checksum = (Invoke-RestMethod -Uri "$url.sha1").ToString().Trim()
+    if ((Get-FileHash -Algorithm SHA1 -LiteralPath $Driver).Hash -ne $checksum) { throw 'JDBC download failed integrity check' }
+}
 foreach ($file in @("$Jdk\bin\javac.exe","$Jdk\bin\jar.exe","$Tomcat\lib\servlet-api.jar",$Driver)) {
     if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing $file" }
 }

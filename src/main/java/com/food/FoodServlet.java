@@ -96,8 +96,8 @@ public class FoodServlet extends HttpServlet {
         } catch (IllegalStateException e) {
             error(req, res, 409, "That item or order has changed. Refresh the page and try again.");
         } catch (SQLException e) {
-            int code = e.getErrorCode();
-            if (code == 1 || code == 2291 || code == 2292 || code == 19) {
+            String code = e.getSQLState();
+            if ("23505".equals(code) || "23503".equals(code) || "40001".equals(code) || "40P01".equals(code)) {
                 error(req, res, 409, path.equals("/register") ? "Username or email already registered."
                         : "Item missing or still in a cart. Refresh before trying again.");
             } else {
